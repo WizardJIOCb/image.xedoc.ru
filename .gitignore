@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+input/
+output/
