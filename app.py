@@ -289,12 +289,20 @@ def decode_editor_image(data, preserve_alpha=False):
         raise ValueError('Не удалось прочитать картинку.')
 
 
+GENERATION_SIZES = {'512x512': (512, 512), '512x384': (512, 384),
+                    '384x512': (384, 512), '512x288': (512, 288),
+                    '288x512': (288, 512)}
+
+
 def start_ideogram(data):
     global IDEOGRAM_ACTIVE
     prompt = data.get('prompt', '').strip()
     if not prompt or len(prompt) > 4000:
         raise ValueError('Напиши описание до 4000 символов.')
     image = decode_editor_image(data['image']) if data.get('image') else None
+    size = data.get('size', '512x512')
+    if image is None and (not isinstance(size, str) or size not in GENERATION_SIZES):
+        raise ValueError('Выбери доступный размер картинки.')
     if data.get('mask') and image is None:
         raise ValueError('Сначала выбери картинку для выделения.')
     mask = None
@@ -332,7 +340,8 @@ def start_ideogram(data):
             original = image
             crop_box = None
             if image is None:
-                args += ['--width', '512', '--height', '512']
+                width, height = GENERATION_SIZES[size]
+                args += ['--width', str(width), '--height', str(height)]
             else:
                 # Enlarge a small selection with nearby context, as in Qwen mode.
                 reference = image
